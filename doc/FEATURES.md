@@ -39,10 +39,10 @@ whatever else it does.
 
 | ID | Rule |
 |---|---|
-| R1 | **Same project, same name.** The plugin decides which Reqall project a session belongs to exactly as [PROJECT_NAMING.md](PROJECT_NAMING.md) says, and uses that one project for reading and writing throughout a piece of work. It never renames or moves existing projects on its own. |
+| R1 | **Same project, same name.** The plugin decides which Reqall project a session belongs to exactly as [PROJECT_NAMING.md](PROJECT_NAMING.md) says, and uses that one project for reading and writing throughout a piece of work, unless the user names a different project for a single operation. It never renames or moves existing projects on its own. |
 | R2 | **Right place for the right memory.** Repository work goes to the session's project. Account-wide preferences go to the user project, and machine-specific setup goes to the machine project, both named in [PROJECT_NAMING.md](PROJECT_NAMING.md). |
 | R3 | **Same vocabulary.** Records use the kinds, statuses, title prefixes and relationships in [Record vocabulary](#record-vocabulary), so memory written by one plugin reads correctly in another. |
-| R4 | **Writes are labelled.** Every write carries a label naming the harness and the session, `<harness>:<session>`, when the server accepts one. The label only identifies where a write came from. It is not a credential. |
+| R4 | **Writes are labelled.** Every write carries a label naming the harness and the session, `<harness>:<session>`, when the server accepts one. The label only identifies where a write came from. It is not a credential and contains nothing secret. |
 | R5 | **Search before writing.** The plugin looks for an existing record and updates it instead of creating a second one, and it respects the server's answer when a new record looks like a duplicate. |
 | R6 | **Sign-in belongs to the harness.** The plugin prefers the harness's own sign-in to Reqall. An API key from the environment is the fallback for unattended use. The plugin never stores a credential in its configuration, asks for one in chat, or reads another harness's credentials. |
 | R7 | **Nothing destructive without being asked.** Deleting, merging and sharing happen only when the user asks. Secrets and unrelated private data are never written to memory. |
@@ -85,7 +85,7 @@ whatever else it does.
 |---|---|---|---|
 | F15 | **Triage** | Required | The user describes a problem. The agent classifies it, asks for the details that matter, checks whether it is already recorded, sets a priority and records it. |
 | F16 | **Review** | Required | The agent walks the user through the project's open records and applies what the user decides for each: resolve, archive, update, link or leave. |
-| F17 | **Sleep** | Required | The user asks for a project's memory to be tidied. The agent takes the candidates the server offers, shortens, merges, splits and links them, and reports what changed. This runs only on the user's request, and that request covers the rewrites and deletions it involves. Knowledge is kept; wording is not. |
+| F17 | **Sleep** | Required | The user asks for a project's memory to be tidied. The agent takes the candidates the server offers, shortens, merges, splits and links them, folds temporary work logs into lasting records or drops them, and reports what changed. This runs only on the user's request, and that request covers the rewrites and deletions it involves. Knowledge is kept; wording is not. |
 
 ## Record vocabulary
 
@@ -99,7 +99,7 @@ whatever else it does.
 | Structural decision agreed, not yet carried out | `arch` | `open` |
 | New or changed behavior agreed | `spec` | `open` |
 | Test scenario | `test` | `open` |
-| Progress on a larger task | `work` | `active`, then `resolved` when the task is done |
+| Progress on a larger task (a temporary log, see F17) | `work` | `active`, then `resolved` when the task is done |
 | Lasting reference note | `info` | `active` |
 
 Title prefixes: `BUG:`, `TASK:`, `BLOCKER:`, `FEAT:`, `REFACTOR:`, `SPEC:`,
