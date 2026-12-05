@@ -161,6 +161,10 @@ Native plugin; it does not claim the `memory` slot. Source: [openclaw_plugin](ht
 
 All plugins connect to the Reqall MCP server at `https://www.reqall.net/mcp`. Use native OAuth where the host supports it; `REQALL_API_KEY` is the fallback for hosts without a compatible OAuth flow.
 
+## Feature canon
+
+[doc/FEATURES.md](doc/FEATURES.md) is the list of what a Reqall plugin does, stated as outcomes rather than mechanisms. Each harness plugin implements from that list with whatever its harness offers; no plugin is the reference for another.
+
 ## Project naming
 
 All agent integrations follow the [project naming contract](doc/PROJECT_NAMING.md):
