@@ -1,6 +1,6 @@
 # Reqall plugin feature list
 
-Version: 1 (draft)
+Version: 2 (draft)
 
 This is the list of what a Reqall plugin does. It has two uses:
 
@@ -67,11 +67,11 @@ whatever else it does.
 
 | ID | Feature | Level | What it means |
 |---|---|---|---|
-| F4 | **Context before work** | Required | Before starting a task, the agent knows which project it is in, has searched memory for what is relevant to the task, and has seen the project's open items. This is restored after the harness compacts or resumes a conversation. |
+| F4 | **Context before work** | Required | Before starting a task, the agent knows which project it is in, has searched memory for what is relevant to the task, has seen the project's open items, and has seen the project's procedures (see [Procedures](#procedures)) so that it follows the one that covers the task. This is restored after the harness compacts or resumes a conversation. |
 | F5 | **Recall before a change** | Required | Before changing a particular file or component, the agent looks for records about it, and checks what depends on a record before changing what it describes. |
 | F6 | **Intent before work** | Required | Once the user has agreed to a piece of work that adds behavior or makes a structural decision, one record saying what is to be built is found or created, and linked to related records, before the work starts. Chores, questions and routine fixes get none. |
 | F7 | **Notes during work** | Where possible | Meaningful progress is recorded while the session is still going, without interrupting the user. |
-| F8 | **Save at the end** | Required | When a piece of work ends, what was done, decided and discovered is in memory, and the user is told what was recorded. When nothing is worth recording, nothing is written. |
+| F8 | **Save at the end** | Required | When a piece of work ends, what was done, decided and discovered is in memory, and the user is told what was recorded. A procedure the work established is saved as one, and a procedure the work showed to be wrong is corrected. When nothing is worth recording, nothing is written. |
 | F9 | **Reconcile against intent** | Required | Each intent from F6 ends the session either linked to the work that fulfilled it or to an open task describing what is still missing. |
 | F10 | **Know what is unsaved** | Required | The plugin keeps track of whether meaningful work has happened that memory does not yet cover, and raises it before the session moves on. It asks a bounded number of times and never traps the agent in a loop. |
 | F11 | **Tell work from noise** | Required | Reading, searching and routine version-control steps do not count as work to record. Changes, decisions and findings do, including what a failed attempt revealed. |
@@ -100,10 +100,11 @@ whatever else it does.
 | New or changed behavior agreed | `spec` | `open` |
 | Test scenario | `test` | `open` |
 | Progress on a larger task (a temporary log, see F17) | `work` | `active`, then `resolved` when the task is done |
-| Lasting reference note | `info` | `active` |
+| How a recurring action is done (see [Procedures](#procedures)) | `proc` | `active`, then `inactive` when it no longer applies |
+| Lasting reference note that is not a procedure | `info` | `active` |
 
 Title prefixes: `BUG:`, `TASK:`, `BLOCKER:`, `FEAT:`, `REFACTOR:`, `SPEC:`,
-`ARCH:`, `API:`, `AUTH:`, `DATA:`, `UI:`, `TEST:`, `WORK:`.
+`ARCH:`, `API:`, `AUTH:`, `DATA:`, `UI:`, `TEST:`, `PROC:`, `WORK:`.
 
 Relationships:
 
@@ -116,6 +117,30 @@ Relationships:
 Records are written so that someone with no knowledge of the session can find
 them by meaning and understand them.
 
+### Procedures
+
+A procedure (`proc`) is how a recurring action is done in a project: releasing,
+running a migration, adding a dependency. It is written as numbered steps or
+pseudocode, one action per record, so an agent can carry it out.
+
+- **Not a task.** A task is done once and closed. A procedure is followed every
+  time the action comes up.
+- **Not a spec.** A spec says what should exist. A procedure says how to do
+  something.
+- **Not a rule for every session.** What must hold in every session belongs in
+  the harness's own standing instructions. A procedure is looked up when its
+  action comes up.
+- **Found by kind, not by status.** The agent lists the project's procedures
+  whatever their status and passes over the ones that are `inactive` or
+  `archived`, because a new record may not have been given `active`.
+- **Kept true.** A wrong procedure is worse than none, since agents follow it.
+  When work shows a step is wrong or missing, the agent corrects the procedure
+  before the session ends. One that no longer applies is set `inactive`.
+- **One per action.** The agent searches for an existing procedure and updates
+  it instead of writing a second one (R5).
+- **Older servers.** Where the connected server does not offer the `proc` kind,
+  the plugin skips the procedure lookup and saves such a note as `info` (R10).
+
 ## Beyond the list
 
 A plugin may do more than this list when its harness makes something possible.
@@ -127,7 +152,8 @@ as a "where possible" feature.
 
 - A change in what plugins should do is made here first, then in the plugins.
 - Adding a required feature or changing a rule raises the version. A plugin says
-  which version it conforms to.
+  which version it conforms to. Version 2 added procedures: the `proc` kind, the
+  procedure lookup in F4 and saving procedures in F8.
 - This repository is public. The list describes what a plugin does for the user
   and the agent. It does not describe how the Reqall server works inside, and it
   contains no internal identifiers or infrastructure details. Keep it that way.
