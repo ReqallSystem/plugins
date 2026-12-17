@@ -1,6 +1,6 @@
 # Reqall plugin feature list
 
-Version: 2 (draft)
+Version: 3 (draft)
 
 This is the list of what a Reqall plugin does. It has two uses:
 
@@ -86,6 +86,7 @@ whatever else it does.
 | F15 | **Triage** | Required | The user describes a problem. The agent classifies it, asks for the details that matter, checks whether it is already recorded, sets a priority and records it. |
 | F16 | **Review** | Required | The agent walks the user through the project's open records and applies what the user decides for each: resolve, archive, update, link or leave. |
 | F17 | **Sleep** | Required | The user asks for a project's memory to be tidied. The agent takes the candidates the server offers, shortens, merges, splits and links them, folds temporary work logs into lasting records or drops them, and reports what changed. This runs only on the user's request, and that request covers the rewrites and deletions it involves. Knowledge is kept; wording is not. |
+| F18 | **Check** | Required | The user asks whether the project's specs, work and tests are connected. The agent runs the server's check, looks into each gap it reports, and proposes what the evidence supports: a missing link, a corrected kind or status, or an open task that records a real gap. It asks before writing, never adds a link only to clear a finding, and reports the result before and after. Where the server does not offer the check, the agent says so and stops (R10). |
 
 ## Record vocabulary
 
@@ -154,6 +155,7 @@ as a "where possible" feature.
 - Adding a required feature or changing a rule raises the version. A plugin says
   which version it conforms to. Version 2 added procedures: the `proc` kind, the
   procedure lookup in F4 and saving procedures in F8.
+  Version 3 added Check (F18).
 - This repository is public. The list describes what a plugin does for the user
   and the agent. It does not describe how the Reqall server works inside, and it
   contains no internal identifiers or infrastructure details. Keep it that way.
