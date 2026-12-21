@@ -1,6 +1,6 @@
 # Reqall plugin feature list
 
-Version: 4 (draft)
+Version: 5 (draft)
 
 This is the list of what a Reqall plugin does. It has two uses:
 
@@ -48,7 +48,7 @@ whatever else it does.
 | R7 | **Nothing destructive without being asked.** Deleting, merging and sharing happen only when the user asks. Secrets and unrelated private data are never written to memory. |
 | R8 | **No false claims.** The plugin says work was saved only when it has evidence that it was. A request to the agent is not evidence. The plugin's README says which features it enforces and which it only asks the agent to do. |
 | R9 | **Never in the way.** If the plugin itself fails, the agent keeps working. If Reqall cannot be reached, the agent keeps working and tells the user that memory was not used. |
-| R10 | **Works with the server it finds.** The plugin uses only what the connected server offers and falls back quietly when something newer is missing. |
+| R10 | **Works with the server it finds.** The plugin uses only what the connected server offers — preferring higher-level intent tools when available and falling back quietly to lower-level primitives when something newer is missing. |
 | R11 | **Quiet by default.** Automatic prompts are bounded so an ordinary session is not interrupted repeatedly, and the user can adjust or turn off the ones that repeat. |
 | R12 | **Small local footprint.** Anything the plugin keeps on the machine is minimal, holds no secrets, and is cleaned up when it is no longer needed. |
 | R13 | **Shared setting names.** A setting that exists in more than one plugin has the same name and meaning in each. The common ones are `REQALL_API_KEY`, `REQALL_URL`, `REQALL_PROJECT_NAME`, `REQALL_MACHINE_NAME` and `REQALL_WORKSPACE_ROOT`. |
@@ -67,12 +67,12 @@ whatever else it does.
 
 | ID | Feature | Level | What it means |
 |---|---|---|---|
-| F4 | **Context before work** | Required | Before starting a task, the agent knows which project it is in, has searched memory for what is relevant to the task, has seen the project's open items, and has seen the project's procedures (see [Procedures](#procedures)) so that it follows the one that covers the task. This is restored after the harness compacts or resumes a conversation. |
-| F5 | **Recall before a change** | Required | Before changing a particular file or component, the agent looks for records about it, and checks what depends on a record before changing what it describes. |
-| F6 | **Intent before work** | Required | Once the user has agreed to a piece of work that adds behavior or makes a structural decision, one record saying what is to be built is found or created, and linked to related records, before the work starts. Chores, questions and routine fixes get none. |
+| F4 | **Context before work** | Required | Before starting a task, the agent knows which project it is in, has recalled memory relevant to the task (using bounded body reads in one call, skipping superseded and cancelled records unless asked, and proceeding without forced extra lookups when nothing is relevant), has seen the project's unfinished work in priority order (blockers, blocked items, open items, work in progress, and link gaps; falling back to open records on older servers, R10), and has seen the project's procedures (see [Procedures](#procedures)) so that it follows the one that covers the task. This is restored after the harness compacts or resumes a conversation. |
+| F5 | **Recall before a change** | Required | Before changing a particular file or component, the agent looks for records about it using literal search (with bounded bodies when offered) so file paths and exact identifiers are not dropped as weak semantic matches, and checks what depends on and governs a record before changing what it describes — following directional links (`implements`, `tests`, `blocks`, `parent`) while showing loosely `related` records only one hop away without chaining through them. |
+| F6 | **Intent before work** | Required | Once the user has agreed to a piece of work that adds behavior or makes a structural decision, one record saying what is to be built is found or created and linked inline to related records in one step where supported (verifying every link result), before the work starts. Chores, questions and routine fixes get none. |
 | F7 | **Notes during work** | Where possible | Meaningful progress is recorded while the session is still going, without interrupting the user. |
-| F8 | **Save at the end** | Required | When a piece of work ends, what was done, decided and discovered is in memory, and the user is told what was recorded. A procedure the work established is saved as one, and a procedure the work showed to be wrong is corrected. When nothing is worth recording, nothing is written. |
-| F9 | **Reconcile against intent** | Required | Each intent from F6 ends the session either linked to the work that fulfilled it or to an open task describing what is still missing. |
+| F8 | **Save at the end** | Required | When a piece of work ends, what was done, decided and discovered is in memory (written with inline links in one step where supported, repairing any failed link rather than recreating the record), and the user is told what was recorded. A procedure the work established is saved as one, and a procedure the work showed to be wrong is corrected. When nothing is worth recording, nothing is written. |
+| F9 | **Reconcile against intent** | Required | Each intent from F6 ends the session either linked to the work that fulfilled it or to an open task describing what is still missing. Where the server offers single-pass reconciliation, the agent applies missing links and status updates and verifies project link rules in one call, falling back to separate calls on older servers (R10). |
 | F10 | **Know what is unsaved** | Required | The plugin keeps track of whether meaningful work has happened that memory does not yet cover, and raises it before the session moves on. It asks a bounded number of times and never traps the agent in a loop. |
 | F11 | **Tell work from noise** | Required | Reading, searching and routine version-control steps do not count as work to record. Changes, decisions and findings do, including what a failed attempt revealed. |
 | F12 | **Survive context loss** | Where possible | Before the harness discards conversation history, unsaved work is recorded, and the session still knows its intents afterwards. |
@@ -86,7 +86,7 @@ whatever else it does.
 | F15 | **Triage** | Required | The user describes a problem. The agent classifies it, asks for the details that matter, checks whether it is already recorded, sets a priority and records it. |
 | F16 | **Review** | Required | The agent walks the user through the project's open records and applies what the user decides for each: resolve, archive, update, link or leave. |
 | F17 | **Sleep** | Required | The user asks for a project's memory to be tidied. The agent takes the candidates the server offers, shortens, merges, splits and links them, folds temporary work logs into lasting records or drops them, reviews speculative dream records (promoting actionable ones, keeping promising ones active, or discarding stale ones; where the server offers no dream review, Sleep skips it), and reports what changed. This runs only on the user's request, and that request covers the rewrites and deletions it involves, except promoting a dream to `spec` or `arch`, which requires confirmation. Knowledge is kept; wording is not, and dreams are not yet knowledge. |
-| F18 | **Check** | Required | The user asks whether the project's specs, work and tests are connected. The agent runs the server's check, looks into each gap it reports, and proposes what the evidence supports: a missing link, a corrected kind or status, or an open task that records a real gap. It asks before writing, never adds a link only to clear a finding, and reports the result before and after. Where the server does not offer the check, the agent says so and stops (R10). |
+| F18 | **Check** | Required | The user asks whether the project's specs, work and tests are connected. The agent runs the server's check, looks into each gap it reports, and proposes what the evidence supports: a missing link, a corrected kind or status, or an open task that records a real gap. It asks before writing, never adds a link only to clear a finding, applies approved links and status updates and re-checks in one pass when the server offers it (falling back to separate writes and re-check on older servers, R10), and reports the result before and after. Where the server does not offer the check, the agent says so and stops (R10). |
 | F19 | **Dream** | Required | The user asks the agent to dream on a project, with an optional seed topic or focus. The agent draws a diverse sample from the server and generates a small batch (3–6) of practical improvements or counterfactual end-states (`DREAM:`) alongside speculative leaps (`WILD:`). When the user can write to the project, the agent saves them as `dream` records linked `related` to the sampled records that sparked them, skipping duplicates and never editing existing non-dream records; on read-only projects it shows the ideas without writing. This runs only on the user's request. Where the server does not offer dreaming, the agent says so and stops (R10). |
 
 ## Record vocabulary
@@ -117,6 +117,11 @@ Relationships:
 - `tests`: this test covers that record.
 - `parent`: this record contains that one.
 - `related`: worth finding together.
+
+Where the connected server accepts semantic or inverse labels (`implemented_by`,
+`blocked_by`, `tested_by`, `contains`, `part_of`), a plugin may use them
+directly and fall back to the five canonical labels above on older servers
+(R10).
 
 Records are written so that someone with no knowledge of the session can find
 them by meaning and understand them.
@@ -192,6 +197,7 @@ as a "where possible" feature.
   procedure lookup in F4 and saving procedures in F8.
   Version 3 added Check (F18).
   Version 4 added Dream (F19), the `dream` kind, and dream review in Sleep (F17).
+  Version 5 added intent-level tool preference with older-server fallback (R10): bounded-body context recall and prioritized unfinished work in F4, literal file/identifier lookups and directional dependency checks without chaining through `related` in F5, single-step inline writes/links with semantic/inverse labels in F6/F8, and single-pass reconciliation in F9/F18.
 - This repository is public. The list describes what a plugin does for the user
   and the agent. It does not describe how the Reqall server works inside, and it
   contains no internal identifiers or infrastructure details. Keep it that way.
