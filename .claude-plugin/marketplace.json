@@ -18,7 +18,7 @@
     },
     {
       "name": "reqall-cursor",
-      "description": "Persistent semantic knowledgebase for AI agents — rules-based integration for Cursor",
+      "description": "Persistent semantic knowledgebase for AI agents — hooks, skills, rules, and hosted MCP for Cursor",
       "category": "productivity",
       "source": {
         "source": "url",

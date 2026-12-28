@@ -144,7 +144,7 @@ Native plugin; it does not claim the `memory` slot. Source: [openclaw_plugin](ht
 | [@reqall/codex-plugin](https://github.com/ReqallSystem/codex-plugin) | OpenAI Codex | Lifecycle hooks, skills, MCP/app config, and memory guardrails |
 | [@reqall/grok-plugin](https://github.com/ReqallSystem/grok-plugin) | Grok Build | Skills, hooks, and MCP integration |
 | [grok-bot-plugin](https://github.com/ReqallSystem/grok-bot-plugin) | Grok Bot | Skills, hosted MCP, and AGENTS.md (no hook runtime) |
-| [@reqall/cursor-plugin](https://github.com/ReqallSystem/cursor-plugin) | Cursor | Rules-based integration |
+| [@reqall/cursor-plugin](https://github.com/ReqallSystem/cursor-plugin) | Cursor | Hooks, skills, rules and hosted MCP |
 | [@reqall/copilot-plugin](https://github.com/ReqallSystem/copilot-plugin) | GitHub Copilot | VS Code configuration |
 | [@reqall/gemini-plugin](https://github.com/ReqallSystem/gemini-plugin) | Google Gemini | Extension manifest and commands |
 | [hermes-plugin](https://github.com/ReqallSystem/hermes-plugin) | Hermes Agent | Python hooks, skills, plugin HTTP tool, optional host MCP |

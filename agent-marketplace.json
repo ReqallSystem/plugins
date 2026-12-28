@@ -54,7 +54,7 @@
       "name": "reqall-cursor",
       "displayName": "Reqall for Cursor",
       "agent": "cursor",
-      "description": "Rules-based integration for Cursor.",
+      "description": "Hooks, skills, rules, and hosted MCP for persistent semantic memory in Cursor.",
       "source": {
         "type": "git",
         "url": "https://github.com/ReqallSystem/cursor-plugin.git"
