@@ -21,6 +21,7 @@ def sources_and_targets(workspace: Path):
         (workspace / "pi-plugin/extensions/project-policy.ts", ts),
         (workspace / "cursor-plugin/src/project-policy.ts", ts),
         (workspace / "codex-plugin/scripts/lib/project-policy.mjs", js),
+        (workspace / "cursor-plugin/scripts/lib/project-policy.mjs", js),
         (workspace / "grok-plugin/scripts/lib/project-policy.mjs", js),
         (workspace / "cline_plugin/lib/project-policy.mjs", js),
         (workspace / "opencode_plugin/lib/project-policy.mjs", js),
@@ -46,7 +47,7 @@ def main():
         for path in failures:
             print(f"DRIFT: {path}")
         return 1
-    print("All eight vendored policies match core." if args.check else "Synced eight policy copies; rebuild TypeScript consumers.")
+    print("All nine vendored policies match core." if args.check else "Synced nine policy copies; rebuild TypeScript consumers.")
     return 0
 
 
